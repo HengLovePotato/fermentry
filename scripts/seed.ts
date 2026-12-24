@@ -12,7 +12,9 @@ if (!process.env.DATABASE_URL) {
 
 try {
 	const result = await seedDemo();
-	console.log(`Seeded ${result.users} demo accounts with ${result.batches} batches and ${result.readings} readings.`);
+	console.log(
+		`Seeded ${result.users} demo accounts with ${result.batches} batches and ${result.readings} readings.`
+	);
 	for (const u of DEMO_USERS) console.log(`  ${u.email} / ${DEMO_PASSWORD}  (${u.displayName})`);
 } catch (error) {
 	console.error('Seeding failed:', error);
