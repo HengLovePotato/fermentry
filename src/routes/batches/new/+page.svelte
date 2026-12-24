@@ -6,7 +6,6 @@
 
 	let { data, form }: PageProps = $props();
 	const errors: Record<string, string> = $derived(form?.errors ?? {});
-	const values = $derived((form?.values ?? {}) as Record<string, string>);
 	const suggested = $derived(
 		(form as { details?: { suggestedStart?: string } } | null)?.details?.suggestedStart ?? null
 	);
@@ -19,18 +18,31 @@
 	// svelte-ignore state_referenced_locally
 	let vesselId = $state(data.prefill.vesselId);
 	let busy = $state(false);
+	/** Every other field, bound so that re-rendering (e.g. after picking a recipe) keeps input. */
+	let fields = $state<Record<string, string>>({
+		name: '',
+		kind: '',
+		volumeLiters: '',
+		durationDays: '',
+		og: '',
+		targetFg: '',
+		targetPh: '',
+		tempMinC: '',
+		tempMaxC: '',
+		notes: ''
+	});
 	$effect(() => {
 		if (form?.values) {
 			const v = form.values as Record<string, string>;
 			recipeId = v.recipeId ?? '';
 			plannedStart = v.plannedStart ?? plannedStart;
 			vesselId = v.vesselId ?? '';
+			for (const key of Object.keys(fields)) fields[key] = v[key] ?? '';
 		}
 	});
 
 	const recipe = $derived(data.recipes.find((r) => r.id === recipeId));
 	const year = $derived(data.today.slice(0, 4));
-	const field = (name: string) => values[name] ?? '';
 </script>
 
 <svelte:head><title>Plan a batch · Fermentry</title></svelte:head>
@@ -77,7 +89,7 @@
 					name="name"
 					required
 					placeholder="IPA #5"
-					value={field('name')}
+					bind:value={fields.name}
 					aria-invalid={errors.name ? 'true' : undefined}
 				/>
 				{#if errors.name}<p class="field-error">{errors.name}</p>{/if}
@@ -106,7 +118,7 @@
 						{recipe ? `From recipe (${KINDS[recipe.kind].label})` : 'Choose…'}
 					</option>
 					{#each BATCH_KINDS as k (k)}
-						<option value={k} selected={field('kind') === k}>{KINDS[k].label}</option>
+						<option value={k}>{KINDS[k].label}</option>
 					{/each}
 				</select>
 				{#if errors.kind}<p class="field-error">{errors.kind}</p>{/if}
@@ -141,7 +153,7 @@
 					step="0.1"
 					min="0.1"
 					inputmode="decimal"
-					value={field('volumeLiters')}
+					bind:value={fields.volumeLiters}
 					aria-invalid={errors.volumeLiters ? 'true' : undefined}
 				/>
 				{#if errors.volumeLiters}<p class="field-error">{errors.volumeLiters}</p>{/if}
@@ -168,7 +180,7 @@
 					min="1"
 					max="730"
 					placeholder={String(recipe?.durationDays ?? 14)}
-					value={field('durationDays')}
+					bind:value={fields.durationDays}
 					aria-invalid={errors.durationDays ? 'true' : undefined}
 				/>
 				<p class="hint">
@@ -200,7 +212,7 @@
 							step={f.step}
 							inputmode="decimal"
 							placeholder={f.ph}
-							value={field(f.name)}
+							bind:value={fields[f.name]}
 							aria-invalid={errors[f.name] ? 'true' : undefined}
 						/>
 						{#if errors[f.name]}<p class="field-error">{errors[f.name]}</p>{/if}
@@ -212,7 +224,7 @@
 
 		<div>
 			<label class="label" for="notes">Notes</label>
-			<textarea class="input" id="notes" name="notes" rows="3">{field('notes')}</textarea>
+			<textarea class="input" id="notes" name="notes" rows="3" bind:value={fields.notes}></textarea>
 		</div>
 		<button class="btn btn-primary" type="submit" disabled={busy}>
 			{busy ? 'Planning…' : 'Plan batch'}
