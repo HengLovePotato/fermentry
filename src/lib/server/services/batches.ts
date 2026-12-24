@@ -369,10 +369,10 @@ export async function createBatch(user: PublicUser, input: unknown): Promise<Bat
 					occupiedFrom: from,
 					occupiedUntil: until,
 					og: data.og ?? null,
-					targetFg: data.targetFg !== undefined ? data.targetFg : (recipe?.targetFg ?? null),
-					targetPh: data.targetPh !== undefined ? data.targetPh : (recipe?.targetPh ?? null),
-					tempMinC: data.tempMinC !== undefined ? data.tempMinC : (recipe?.tempMinC ?? null),
-					tempMaxC: data.tempMaxC !== undefined ? data.tempMaxC : (recipe?.tempMaxC ?? null),
+					targetFg: data.targetFg ?? recipe?.targetFg ?? null,
+					targetPh: data.targetPh ?? recipe?.targetPh ?? null,
+					tempMinC: data.tempMinC ?? recipe?.tempMinC ?? null,
+					tempMaxC: data.tempMaxC ?? recipe?.tempMaxC ?? null,
 					notes: data.notes ?? null
 				})
 				.returning({ id: batches.id });
