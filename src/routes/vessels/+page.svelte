@@ -72,6 +72,10 @@
 			<span class="inline-block size-2.5 rounded-sm bg-completed-soft ring-1 ring-completed/30"
 			></span> finished
 		</span>
+		<span>
+			<span class="inline-block size-2.5 rounded-sm bg-fermenting-soft ring-2 ring-warn/60"></span> past
+			its expected end
+		</span>
 		<span><span class="inline-block h-2.5 w-0.5 bg-brand"></span> today</span>
 	</p>
 </section>
