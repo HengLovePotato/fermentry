@@ -64,3 +64,52 @@ export function weekday(day: IsoDay): number {
 export function hoursBetween(a: Date | string, b: Date | string): number {
 	return (new Date(b).getTime() - new Date(a).getTime()) / 3_600_000;
 }
+
+/** Offset of `timeZone` from UTC at `instant`, in milliseconds (positive east of Greenwich). */
+function zoneOffsetMs(timeZone: string, instant: Date): number {
+	const parts = new Intl.DateTimeFormat('en-US', {
+		timeZone,
+		hourCycle: 'h23',
+		year: 'numeric',
+		month: '2-digit',
+		day: '2-digit',
+		hour: '2-digit',
+		minute: '2-digit',
+		second: '2-digit'
+	}).formatToParts(instant);
+	const get = (t: string) => Number(parts.find((p) => p.type === t)?.value);
+	const asUtc = Date.UTC(
+		get('year'),
+		get('month') - 1,
+		get('day'),
+		get('hour'),
+		get('minute'),
+		get('second')
+	);
+	return asUtc - Math.floor(instant.getTime() / 1000) * 1000;
+}
+
+const LOCAL_DATE_TIME = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})(?::(\d{2}))?$/;
+
+export const isLocalDateTime = (value: unknown): value is string =>
+	typeof value === 'string' && LOCAL_DATE_TIME.test(value) && isIsoDay(value.slice(0, 10));
+
+/**
+ * A wall-clock time in `timeZone` ("2026-12-25T07:30", as a datetime-local input sends it) as a
+ * UTC instant. A time inside a daylight-saving gap resolves to a real instant next to it.
+ */
+export function zonedLocalToUtc(local: string, timeZone: string): Date {
+	const m = LOCAL_DATE_TIME.exec(local);
+	if (!m) throw new Error(`Not a local date-time: ${local}`);
+	const guess = Date.UTC(+m[1]!, +m[2]! - 1, +m[3]!, +m[4]!, +m[5]!, +(m[6] ?? 0));
+	const first = zoneOffsetMs(timeZone, new Date(guess));
+	const second = zoneOffsetMs(timeZone, new Date(guess - first));
+	return new Date(guess - second);
+}
+
+/** An instant as wall-clock time in `timeZone`, "YYYY-MM-DDTHH:mm" (for datetime-local inputs). */
+export function utcToZonedLocal(instant: Date | string, timeZone: string): string {
+	const date = new Date(instant);
+	const shifted = new Date(date.getTime() + zoneOffsetMs(timeZone, date));
+	return shifted.toISOString().slice(0, 16);
+}
