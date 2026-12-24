@@ -60,8 +60,7 @@ describe('OpenAPI document', () => {
 			expect.arrayContaining(['name', 'vesselId', 'volumeLiters', 'plannedStart'])
 		);
 		expect(create.properties.plannedStart!.format).toBe('date');
-		const params = (doc.paths['/batches/{id}'].get as { parameters: { name: string }[] })
-			.parameters;
+		const params = paths['/batches/{id}']!.get!.parameters;
 		expect(params.map((p) => p.name)).toEqual(['id']);
 	});
 });
