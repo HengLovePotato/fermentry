@@ -34,3 +34,15 @@ describe('ReadingsChart', () => {
 		expect(screen.queryByRole('img')).not.toBeInTheDocument();
 	});
 });
+
+describe('ReadingsChart with readings logged in the same minute', () => {
+	it('draws both points', () => {
+		render(ReadingsChart, {
+			readings: [
+				{ takenAt: '2026-12-01T09:00:00Z', gravity: 1.05, ph: null },
+				{ takenAt: '2026-12-01T09:00:00Z', gravity: 1.049, ph: null }
+			]
+		});
+		expect(screen.getAllByTestId('point')).toHaveLength(2);
+	});
+});

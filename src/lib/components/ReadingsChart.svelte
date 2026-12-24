@@ -124,7 +124,7 @@
 			stroke-width="2.5"
 			stroke-linejoin="round"
 		/>
-		{#each points as p, i (p.t)}
+		{#each points as p, i (i)}
 			<circle
 				data-testid="point"
 				cx={x(days[i]!)}
