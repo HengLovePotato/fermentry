@@ -48,8 +48,13 @@
 			<h2 id="now-title" class="text-xl font-bold">Bookings</h2>
 			<p class="mt-2 text-sm">
 				{#if v.current}
-					In use by <a class="link" href="/batches/{v.current.batchId}">{v.current.name}</a>. Free
-					{relativeDay(v.freeFrom, today)} ({fmtDay(v.freeFrom, year)}).
+					In use by <a class="link" href="/batches/{v.current.batchId}">{v.current.name}</a>.
+					{#if v.current.overrun}
+						It is past its expected end, so the vessel is busy until you package it or extend the
+						booking.
+					{:else}
+						Free {relativeDay(v.freeFrom, today)} ({fmtDay(v.freeFrom, year)}).
+					{/if}
 				{:else}
 					<span class="font-medium text-ok">Free now.</span>
 				{/if}

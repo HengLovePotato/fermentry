@@ -99,10 +99,10 @@
 							<p class="text-xs text-muted">{VESSEL_KIND_LABELS[v.kind]}</p>
 							<p class="mt-3 text-sm">
 								{#if v.current}
-									<span class="font-medium text-fermenting">In use</span> by {v.current.name}, free {relativeDay(
-										v.freeFrom,
-										today
-									)}
+									<span class="font-medium text-fermenting">In use</span> by {v.current.name},
+									{v.current.overrun
+										? 'past its expected end'
+										: `free ${relativeDay(v.freeFrom, today)}`}
 								{:else}
 									<span class="font-medium text-ok">Free now</span>
 								{/if}

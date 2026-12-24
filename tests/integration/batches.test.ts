@@ -331,6 +331,45 @@ describe('batches API: lifecycle', () => {
 		expect(early.body.error.fields.on).toMatch(/“Now”/);
 	});
 
+	it('treats a running batch past its expected end as still in the vessel', async () => {
+		const { token } = await newUser();
+		const v = await newVessel(token);
+		const late = await newBatch(token, v.id, {
+			name: 'Slowpoke',
+			plannedStart: todayUtc(-10),
+			durationDays: 7
+		});
+		await transition(token, late.id, { to: 'fermenting', on: todayUtc(-10) });
+		const blocked = await call('POST', '/batches', {
+			token,
+			body: {
+				name: 'Eager',
+				kind: 'beer',
+				vesselId: v.id,
+				volumeLiters: 10,
+				plannedStart: todayUtc(),
+				durationDays: 5
+			}
+		});
+		expect(blocked.status).toBe(409);
+		expect(blocked.body.error.message).toMatch(/“Slowpoke” is still in this vessel/);
+		expect(blocked.body.error.details).toMatchObject({
+			suggestedStart: todayUtc(1),
+			conflicts: [{ name: 'Slowpoke', overrun: true }]
+		});
+		const vessel = await call('GET', `/vessels/${v.id}`, { token });
+		expect(vessel.body.current).toMatchObject({
+			name: 'Slowpoke',
+			overrun: true,
+			until: todayUtc(1)
+		});
+		const board = await call('GET', '/board', { token });
+		expect(board.body.rows[0].bars[0]).toMatchObject({ overrun: true, until: todayUtc(1) });
+		await call('POST', `/batches/${late.id}/readings`, { token, body: { gravity: 1.012 } });
+		expect((await transition(token, late.id, { to: 'packaged', on: todayUtc() })).status).toBe(200);
+		expect((await call('GET', `/vessels/${v.id}`, { token })).body.current).toBeNull();
+	});
+
 	it('keeps batches private and deletes them with their data', async () => {
 		const owner = await newUser();
 		const other = await newUser();

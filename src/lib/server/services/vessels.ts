@@ -2,7 +2,13 @@ import { and, asc, desc, eq, gt, inArray, isNotNull, isNull, lt, sql } from 'dri
 import { addDays, todayIn, type IsoDay } from '#lib/domain/dates.ts';
 import type { BatchKind, VesselKind } from '#lib/domain/kinds.ts';
 import { VESSEL_HOLDING, type BatchStatus } from '#lib/domain/status.ts';
-import { findConflicts, freeWindows, nextFreeStart, type FreeWindow } from '#lib/domain/vessels.ts';
+import {
+	effectiveBookings,
+	findConflicts,
+	freeWindows,
+	nextFreeStart,
+	type FreeWindow
+} from '#lib/domain/vessels.ts';
 import { db } from '#lib/server/db/index.ts';
 import { batches, vessels, type Vessel } from '#lib/server/db/schema.ts';
 import { conflict, invalid, isUniqueViolation, parse } from '#lib/server/errors.ts';
@@ -22,6 +28,16 @@ export interface BookingView {
 	status: BatchStatus;
 	from: IsoDay;
 	until: IsoDay;
+	/** A running batch past its booked end: `until` is stretched to tomorrow. */
+	overrun?: boolean;
+}
+
+/** Stretches running batches that are past their booked end (they are still in the vessel). */
+function effective(list: BookingView[], today: IsoDay): BookingView[] {
+	return effectiveBookings(
+		list.map((b) => ({ ...b, vesselId: '' })),
+		today
+	).map(({ vesselId: _v, ...b }) => b as BookingView);
 }
 
 export interface VesselView {
@@ -48,7 +64,8 @@ export interface VesselDetail extends VesselView {
 
 const NAME_TAKEN = { name: 'You already have a vessel with this name.' };
 
-function toView(v: Vessel, holding: BookingView[], today: IsoDay): VesselView {
+function toView(v: Vessel, stored: BookingView[], today: IsoDay): VesselView {
+	const holding = effective(stored, today);
 	const mine = holding.filter((b) => b.until > today).sort((a, b) => (a.from < b.from ? -1 : 1));
 	const current = mine.find((b) => b.from <= today) ?? null;
 	const next = mine.find((b) => b.from > today) ?? null;
@@ -120,8 +137,8 @@ export async function listVessels(
 
 export async function getVessel(user: PublicUser, vesselId: string): Promise<VesselDetail> {
 	const vessel = await ownedVessel(db(), user.id, vesselId);
-	const holding = (await holdingFor(user.id, [vessel.id])).get(vessel.id) ?? [];
 	const today = todayIn(user.timeZone);
+	const holding = effective((await holdingFor(user.id, [vessel.id])).get(vessel.id) ?? [], today);
 	const history = await db()
 		.select({
 			batchId: batches.id,
@@ -254,7 +271,10 @@ export async function vesselAvailability(
 	const vessel = await ownedVessel(db(), user.id, vesselId);
 	const from = requested ?? todayIn(user.timeZone);
 	const until = addDays(from, days);
-	const existing = await bookings(db(), { vesselId: vessel.id });
+	const existing = effectiveBookings(
+		await bookings(db(), { vesselId: vessel.id }),
+		todayIn(user.timeZone)
+	);
 	const clashes = findConflicts({ batchId: '', vesselId: vessel.id, from, until }, existing);
 	return {
 		vesselId: vessel.id,
@@ -319,7 +339,10 @@ export async function vesselBoard(user: PublicUser, query: unknown): Promise<Boa
 		today,
 		rows: list.map((v) => ({
 			vessel: { id: v.id, name: v.name, kind: v.kind, capacityLiters: v.capacityLiters },
-			bars: bars.filter((b) => b.vesselId === v.id).map(({ vesselId: _v, ...b }) => b)
+			bars: effective(
+				bars.filter((b) => b.vesselId === v.id).map(({ vesselId: _v, ...b }) => b),
+				today
+			)
 		}))
 	};
 }

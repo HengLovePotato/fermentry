@@ -220,6 +220,12 @@ describe('today API', () => {
 		const v1 = await newVessel(token, { name: 'One' });
 		const v2 = await newVessel(token, { name: 'Two' });
 		await newVessel(token, { name: 'Three' });
+		// Booked before "Overrun" ran late: planned for today, but blocked by it now.
+		await newBatch(token, v1.id, {
+			name: 'Stuck behind',
+			plannedStart: todayUtc(),
+			durationDays: 5
+		});
 		const late = await newBatch(token, v1.id, {
 			name: 'Overrun',
 			plannedStart: todayUtc(-20),
@@ -243,12 +249,6 @@ describe('today API', () => {
 			body: { title: 'Far job', dueOn: todayUtc(30) }
 		});
 		await newBatch(token, v2.id, { name: 'Brew day soon', plannedStart: todayUtc(2) });
-		// The overrun's booking has ended on paper, so this one can be planned, but it is blocked.
-		await newBatch(token, v1.id, {
-			name: 'Stuck behind',
-			plannedStart: todayUtc(),
-			durationDays: 5
-		});
 
 		const res = await call('GET', '/today', { token });
 		expect(res.status).toBe(200);

@@ -1,4 +1,5 @@
 import {
+	effectiveBookings,
 	checkCapacity,
 	conflictMessage,
 	findConflicts,
@@ -80,5 +81,38 @@ describe('vessel bookings', () => {
 			'This vessel is booked by “Pale ale” (2026-12-01 → 2026-12-15). It is next free for that long from 2026-12-15.'
 		);
 		expect(conflictMessage([bookings[2]!], '2026-12-25')).toMatch(/another batch/);
+	});
+
+	it('keeps an overrunning batch in its vessel until tomorrow', () => {
+		const rows: Booking[] = [
+			{
+				batchId: 'late',
+				vesselId: 'v1',
+				from: '2026-12-01',
+				until: '2026-12-20',
+				status: 'fermenting',
+				batchName: 'Melomel'
+			},
+			{
+				batchId: 'plan',
+				vesselId: 'v1',
+				from: '2026-12-01',
+				until: '2026-12-20',
+				status: 'planned'
+			},
+			{
+				batchId: 'ok',
+				vesselId: 'v2',
+				from: '2026-12-20',
+				until: '2026-12-30',
+				status: 'conditioning'
+			}
+		];
+		const eff = effectiveBookings(rows, '2026-12-25');
+		expect(eff[0]).toMatchObject({ until: '2026-12-26', overrun: true });
+		expect(eff[1]).toEqual(rows[1]);
+		expect(eff[2]).toEqual(rows[2]);
+		expect(nextFreeStart('v1', eff.slice(0, 1), '2026-12-25', 3)).toBe('2026-12-26');
+		expect(conflictMessage([eff[0]!], '2026-12-26')).toMatch(/still in this vessel/);
 	});
 });

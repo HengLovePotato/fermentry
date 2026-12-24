@@ -10,6 +10,7 @@
 		status: BatchStatus;
 		from: IsoDay;
 		until: IsoDay;
+		overrun?: boolean;
 	}
 	interface Row {
 		vessel: { id: string; name: string; capacityLiters: number };
@@ -76,14 +77,15 @@
 								href="/batches/{bar.batchId}"
 								data-testid="board-bar"
 								data-status={bar.status}
+								data-overrun={bar.overrun ? 'true' : undefined}
 								class="absolute top-2 bottom-2 flex items-center overflow-hidden rounded-md border px-2 text-xs font-semibold whitespace-nowrap hover:brightness-95 {barClass[
 									bar.status
-								]}"
+								]} {bar.overrun ? 'ring-2 ring-warn/60' : ''}"
 								style="left: {pct(bar.from)}%; width: max({pct(bar.until) - pct(bar.from)}%, 6px)"
-								title="{bar.name}: {STATUS_LABELS[bar.status]}, {fmtDay(bar.from, year)} → {fmtDay(
-									bar.until,
+								title="{bar.name}: {STATUS_LABELS[bar.status]}, {fmtDay(
+									bar.from,
 									year
-								)}"
+								)} → {bar.overrun ? 'past its expected end' : fmtDay(bar.until, year)}"
 							>
 								{bar.name}
 							</a>

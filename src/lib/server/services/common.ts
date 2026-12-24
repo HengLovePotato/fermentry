@@ -4,6 +4,7 @@ import { diffDays, type IsoDay } from '#lib/domain/dates.ts';
 import { VESSEL_HOLDING } from '#lib/domain/status.ts';
 import {
 	conflictMessage,
+	effectiveBookings,
 	findConflicts,
 	nextFreeStart,
 	type Booking
@@ -71,7 +72,8 @@ export async function bookings(
 			vesselId: batches.vesselId,
 			from: batches.occupiedFrom,
 			until: batches.occupiedUntil,
-			batchName: batches.name
+			batchName: batches.name,
+			status: batches.status
 		})
 		.from(batches)
 		.where(
@@ -87,14 +89,16 @@ export async function bookings(
 
 /**
  * Throws a 409 explaining the clash, with the next date the vessel is free for as long, when the
- * booking overlaps another batch in the same vessel.
+ * booking overlaps another batch in the same vessel. Running batches past their booked end count
+ * as still in the vessel (see effectiveBookings).
  */
 export async function assertBookable(
 	ex: Executor,
 	candidate: Booking,
+	today: IsoDay,
 	field = 'plannedStart'
 ): Promise<void> {
-	const existing = await bookings(ex, { vesselId: candidate.vesselId });
+	const existing = effectiveBookings(await bookings(ex, { vesselId: candidate.vesselId }), today);
 	const clashes = findConflicts(candidate, existing);
 	if (clashes.length === 0) return;
 	throw bookingConflict(candidate, existing, clashes, field);
@@ -124,7 +128,8 @@ function bookingConflict(
 				batchId: c.batchId,
 				name: c.batchName,
 				from: c.from,
-				until: c.until
+				until: c.until,
+				overrun: c.overrun ?? false
 			}))
 		}
 	);

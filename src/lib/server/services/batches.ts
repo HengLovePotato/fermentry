@@ -11,7 +11,7 @@ import {
 	holdsVessel,
 	type BatchStatus
 } from '#lib/domain/status.ts';
-import { checkCapacity, nextFreeStart } from '#lib/domain/vessels.ts';
+import { checkCapacity, effectiveBookings, nextFreeStart } from '#lib/domain/vessels.ts';
 import { db, type Executor } from '#lib/server/db/index.ts';
 import {
 	batchEvents,
@@ -351,7 +351,7 @@ export async function createBatch(user: PublicUser, input: unknown): Promise<Bat
 	const from = data.plannedStart;
 	const until = addDays(from, duration);
 	const candidate = { batchId: '', vesselId: vessel.id, from, until };
-	await assertBookable(db(), candidate);
+	await assertBookable(db(), candidate, today);
 
 	const steps = recipe ? await stepsOf(recipe.id) : [];
 	const id = await withBookingGuard(candidate, () =>
@@ -479,6 +479,7 @@ export async function updateBatch(
 			await assertBookable(
 				tx,
 				candidate,
+				todayIn(user.timeZone),
 				expectedEnd !== undefined ? 'expectedEnd' : 'plannedStart'
 			);
 			set.occupiedFrom = from;
@@ -595,7 +596,7 @@ export async function transitionBatch(
 
 		if (holdsVessel(data.to)) {
 			const field = data.to === 'conditioning' ? 'vesselId' : 'on';
-			await assertBookable(tx, candidate, field);
+			await assertBookable(tx, candidate, today, field);
 		}
 		set.occupiedFrom = candidate.from;
 		set.occupiedUntil = candidate.until;
@@ -628,6 +629,6 @@ export async function vesselChoices(user: PublicUser, from: IsoDay, durationDays
 		.from(vessels)
 		.where(and(eq(vessels.userId, user.id), sql`${vessels.archivedAt} IS NULL`))
 		.orderBy(asc(sql`lower(${vessels.name})`));
-	const all = await bookings(db(), { userId: user.id });
+	const all = effectiveBookings(await bookings(db(), { userId: user.id }), todayIn(user.timeZone));
 	return rows.map((v) => ({ ...v, freeFrom: nextFreeStart(v.id, all, from, durationDays) }));
 }

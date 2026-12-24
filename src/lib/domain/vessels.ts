@@ -8,6 +8,7 @@
  */
 import { addDays, diffDays, maxDay, type IsoDay } from './dates.ts';
 import { KINDS, type BatchKind } from './kinds.ts';
+import { IN_PROGRESS, type BatchStatus } from './status.ts';
 
 export interface Booking {
 	batchId: string;
@@ -16,10 +17,25 @@ export interface Booking {
 	until: IsoDay;
 	/** For messages. */
 	batchName?: string;
+	status?: BatchStatus;
+	/** Set by effectiveBookings when a running batch is past its booked end. */
+	overrun?: boolean;
 }
 
 export const MIN_DURATION_DAYS = 1;
 export const MAX_DURATION_DAYS = 730;
+
+/**
+ * Bookings as they are in the real world today: a fermenting or conditioning batch that is past
+ * its booked end is still in the vessel, so it holds the vessel until at least tomorrow.
+ */
+export function effectiveBookings<T extends Booking>(bookings: readonly T[], today: IsoDay): T[] {
+	return bookings.map((b) =>
+		b.status && IN_PROGRESS.includes(b.status) && b.until <= today
+			? { ...b, until: addDays(today, 1), overrun: true }
+			: b
+	);
+}
 
 export function overlaps(a: Pick<Booking, 'from' | 'until'>, b: Pick<Booking, 'from' | 'until'>) {
 	return a.from < b.until && b.from < a.until;
@@ -121,6 +137,9 @@ function fmtLiters(l: number) {
 export function conflictMessage(conflicts: readonly Booking[], suggestion: IsoDay): string {
 	const first = conflicts[0];
 	const who = first?.batchName ? `“${first.batchName}”` : 'another batch';
+	if (first?.overrun) {
+		return `${who} is still in this vessel, past its expected end. It is next free for that long from ${suggestion} at the earliest.`;
+	}
 	const when = first ? ` (${first.from} → ${first.until})` : '';
 	return `This vessel is booked by ${who}${when}. It is next free for that long from ${suggestion}.`;
 }
