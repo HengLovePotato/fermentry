@@ -1,0 +1,100 @@
+@import 'tailwindcss';
+
+@theme {
+	--font-sans:
+		ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+	--font-display: 'Rockwell', 'Roboto Slab', 'DejaVu Serif', Georgia, ui-serif, serif;
+	--font-mono: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+
+	--color-paper: #f7f4ec;
+	--color-card: #ffffff;
+	--color-ink: #1f2a1c;
+	--color-muted: #66705f;
+	--color-line: #e3decf;
+	--color-brand: #3f5f2a;
+	--color-brand-dark: #2e4720;
+	--color-brand-soft: #e8efdf;
+	--color-amber: #b7791f;
+	--color-amber-soft: #fbf0d9;
+
+	--color-planned: #4b5563;
+	--color-planned-soft: #eef0f3;
+	--color-fermenting: #b45309;
+	--color-fermenting-soft: #fdf0dc;
+	--color-conditioning: #1d4ed8;
+	--color-conditioning-soft: #e3ebfd;
+	--color-packaged: #6d28d9;
+	--color-packaged-soft: #efe7fd;
+	--color-completed: #15803d;
+	--color-completed-soft: #ddf5e5;
+	--color-dumped: #9f1239;
+	--color-dumped-soft: #fde4ea;
+
+	--color-danger: #b91c1c;
+	--color-warn: #b45309;
+	--color-ok: #15803d;
+}
+
+@layer base {
+	html {
+		background: var(--color-paper);
+		color: var(--color-ink);
+		-webkit-text-size-adjust: 100%;
+	}
+	body {
+		@apply min-h-dvh font-sans antialiased;
+	}
+	h1,
+	h2,
+	h3 {
+		@apply font-display tracking-tight;
+	}
+	:focus-visible {
+		@apply outline-2 outline-offset-2 outline-brand;
+	}
+}
+
+@layer components {
+	.btn {
+		@apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50;
+	}
+	.btn-primary {
+		@apply bg-brand text-white hover:bg-brand-dark;
+	}
+	.btn-secondary {
+		@apply border border-line bg-card text-ink hover:border-brand/40 hover:bg-brand-soft/50;
+	}
+	.btn-ghost {
+		@apply text-muted hover:bg-line/50 hover:text-ink;
+	}
+	.btn-danger {
+		@apply border border-danger/30 bg-card text-danger hover:bg-danger/5;
+	}
+	.btn-sm {
+		@apply px-3 py-1.5 text-xs;
+	}
+	.panel {
+		@apply rounded-2xl border border-line bg-card shadow-[0_1px_2px_rgb(31_42_28/0.05)];
+	}
+	.label {
+		@apply mb-1 block text-sm font-medium text-ink;
+	}
+	.input {
+		@apply block w-full rounded-lg border border-line bg-white px-3 py-2 text-sm text-ink placeholder:text-muted/70 focus:border-brand focus:ring-2 focus:ring-brand/20 focus:outline-none aria-[invalid=true]:border-danger;
+	}
+	.field-error {
+		@apply mt-1 text-xs font-medium text-danger;
+	}
+	.hint {
+		@apply mt-1 text-xs text-muted;
+	}
+	.eyebrow {
+		@apply text-xs font-semibold tracking-wider text-muted uppercase;
+	}
+	.link {
+		@apply font-medium text-brand underline-offset-2 hover:underline;
+	}
+	.num {
+		@apply font-mono tabular-nums;
+	}
+}

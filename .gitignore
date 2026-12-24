@@ -1,0 +1,26 @@
+# dependencies
+node_modules/
+
+# SvelteKit / Vite output
+.svelte-kit/
+build/
+.vite/
+vite.config.*.timestamp-*
+
+# environment (keep the examples)
+.env
+.env.*
+!.env.example
+
+# tests
+coverage/
+test-results/
+playwright-report/
+blob-report/
+
+# editors and OS
+.DS_Store
+Thumbs.db
+.idea/
+*.log
+npm-debug.log*
