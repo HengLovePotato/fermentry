@@ -60,3 +60,14 @@ export function rowsFromForm(
 	}
 	return [...rows.entries()].sort(([a], [b]) => a - b).map(([, row]) => row);
 }
+
+/** Recipe form → API shape: steps from repeated rows, blank rows dropped. */
+export function recipeFromForm(data: FormData) {
+	const values = formValues(data);
+	const steps = rowsFromForm(values, 'steps')
+		.filter((s) => (s.title ?? '').trim() !== '' || (s.notes ?? '').trim() !== '')
+		.map((s) => ({ dayOffset: s.dayOffset ?? '', title: s.title ?? '', notes: s.notes ?? '' }));
+	const input: Record<string, unknown> = { ...values, steps };
+	for (const key of Object.keys(input)) if (key.startsWith('steps.')) delete input[key];
+	return { input, values, steps };
+}

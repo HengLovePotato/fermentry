@@ -7,7 +7,8 @@ export const fmtTemp = (c: number | null | undefined) =>
 	c == null ? '–' : `${Number.isInteger(c) ? c : c.toFixed(1)} °C`;
 export const fmtLiters = (l: number | null | undefined) =>
 	l == null ? '–' : `${Number.isInteger(l) ? l : l.toFixed(1)} L`;
-export const fmtAbv = (abv: number | null | undefined) => (abv == null ? '–' : `${abv.toFixed(1)}%`);
+export const fmtAbv = (abv: number | null | undefined) =>
+	abv == null ? '–' : `${abv.toFixed(1)}%`;
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
