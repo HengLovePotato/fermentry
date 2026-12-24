@@ -1,0 +1,10 @@
+flowchart LR
+    brewer(["Brewer<br/>(browser or API client)"])
+    system(("0<br/>Fermentry"))
+    store[("PostgreSQL<br/>fermentry data")]
+
+    brewer -- "sign-up / sign-in details" --> system
+    brewer -- "vessels, recipes, batch plans,<br/>status changes, readings, ticks" --> system
+    system -- "session cookie or bearer token" --> brewer
+    system -- "today's agenda, vessel board,<br/>batch progress, warnings, conflicts" --> brewer
+    system <-- "rows (SQL)" --> store

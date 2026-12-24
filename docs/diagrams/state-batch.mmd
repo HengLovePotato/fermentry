@@ -1,0 +1,19 @@
+stateDiagram-v2
+    direction LR
+    [*] --> planned : plan (books vessel)
+    planned --> fermenting : start (day 0, schedule anchors here)
+    planned --> [*] : delete (nothing spoiled)
+    fermenting --> conditioning : condition (optionally rack to another vessel)
+    fermenting --> packaged : package (needs a gravity reading for sugar ferments)
+    conditioning --> packaged : package
+    fermenting --> dumped : dump (needs a reason)
+    conditioning --> dumped : dump
+    packaged --> completed : complete
+    completed --> [*]
+    dumped --> [*]
+
+    note right of planned
+        planned, fermenting and conditioning
+        hold the vessel: their bookings
+        may not overlap (exclusion constraint)
+    end note

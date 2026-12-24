@@ -1,0 +1,29 @@
+flowchart TB
+    subgraph web["Web application [SvelteKit]"]
+        direction TB
+        hooks["<b>hooks.server.ts</b><br/>Session from cookie or bearer,<br/>sliding expiry, page guard,<br/>security headers"]
+        pages["<b>Page routes</b><br/>+page.server.ts loads & form actions<br/>(today, batches, vessels, recipes, settings)"]
+        api["<b>REST route handlers</b><br/>/api/v1/** +server.ts<br/>api() wrapper → JSON errors"]
+        validation["<b>validation.ts</b><br/>Zod schemas shared by<br/>forms, API and OpenAPI"]
+        services["<b>Services</b><br/>auth · vessels · recipes · batches<br/>readings · tasks · dashboard · common"]
+        domain["<b>Domain (pure TS)</b><br/>status machine · vessel bookings ·<br/>fermentation maths · schedules · dates"]
+        openapi["<b>openapi.ts</b><br/>OpenAPI 3.1 built from the Zod schemas"]
+        dbmod["<b>db/</b><br/>Drizzle schema, pool, migrator, seed"]
+    end
+    pg[("PostgreSQL 16")]
+
+    hooks --> pages
+    hooks --> api
+    pages --> services
+    api --> services
+    services --> validation
+    services --> domain
+    services --> dbmod
+    api --> openapi
+    openapi --> validation
+    dbmod --> pg
+
+    classDef comp fill:#fdf0dc,stroke:#b7791f,color:#1f2a1c
+    classDef pure fill:#e8efdf,stroke:#3f5f2a,color:#1f2a1c
+    class hooks,pages,api,validation,services,openapi,dbmod comp
+    class domain pure

@@ -1,0 +1,14 @@
+flowchart TB
+    brewer["<b>Brewer</b><br/>[Person]<br/>Homebrewer or home fermenter:<br/>beer, wine, cider, mead,<br/>kombucha, kimchi, kraut"]
+    client["<b>API client</b><br/>[Software system]<br/>Scripts, a hydrometer bridge<br/>or another app using the REST API"]
+    fermentry["<b>Fermentry</b><br/>[Software system]<br/>Plans batches into vessels, schedules steps,<br/>tracks readings and tells you when it's ready"]
+
+    brewer -- "Uses in a browser<br/>[HTTPS]" --> fermentry
+    client -- "Reads and writes JSON<br/>[HTTPS, bearer token]" --> fermentry
+
+    classDef person fill:#3f5f2a,stroke:#2e4720,color:#ffffff
+    classDef system fill:#b7791f,stroke:#8a5a14,color:#ffffff
+    classDef external fill:#eeeeee,stroke:#999999,color:#222222
+    class brewer person
+    class fermentry system
+    class client external

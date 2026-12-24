@@ -1,0 +1,26 @@
+sequenceDiagram
+    autonumber
+    actor B as Brewer
+    participant S as batches service
+    participant M as domain (status.ts)
+    participant DB as PostgreSQL
+
+    B->>S: POST /batches/{id}/transitions {to: "conditioning", on, vesselId}
+    S->>DB: BEGIN, then SELECT batch FOR UPDATE
+    S->>DB: count gravity readings
+    S->>M: checkTransition(context, request)
+    alt illegal from this status
+        M-->>S: problem on "to"
+        S-->>B: 409 invalid_transition
+    else date in future / before last step / dump without note / no FG for packaging
+        S-->>B: 422 with field messages
+    end
+    opt racking into another vessel
+        S->>DB: target vessel owned, not archived, big enough
+        S->>DB: bookings of target vessel
+        S->>S: assertBookable([on, max(until, on+1)))
+    end
+    S->>DB: UPDATE batch (status, dates, vessel, booking)
+    S->>DB: INSERT batch_event (from, to, on, note, from/to vessel)
+    S->>DB: COMMIT
+    S-->>B: batch detail with new allowedTransitions

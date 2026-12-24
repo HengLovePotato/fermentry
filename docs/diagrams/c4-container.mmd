@@ -1,0 +1,25 @@
+flowchart TB
+    brewer["<b>Brewer</b><br/>[Person]"]
+    client["<b>API client</b><br/>[Software system]"]
+
+    subgraph boundary["Fermentry [system boundary]"]
+        direction TB
+        web["<b>Web application</b><br/>[SvelteKit 3 on Node 22, adapter-node]<br/>Server-rendered pages with form actions,<br/>progressive enhancement, and the<br/>REST API under /api/v1 in one process"]
+        migrate["<b>Migrate &amp; seed job</b><br/>[Node + tsx, one-shot]<br/>Applies SQL migrations,<br/>resets demo accounts"]
+        db[("<b>Database</b><br/>[PostgreSQL 16]<br/>Users, sessions, vessels, recipes,<br/>batches, tasks, readings, events.<br/>CHECK + exclusion constraints")]
+    end
+
+    brewer -- "HTML pages + forms<br/>[HTTPS, session cookie]" --> web
+    client -- "JSON<br/>[HTTPS, bearer token]" --> web
+    web -- "SQL via Drizzle ORM<br/>[TCP 5432, pg pool]" --> db
+    migrate -- "DDL + seed rows<br/>[TCP 5432]" --> db
+
+    classDef person fill:#3f5f2a,stroke:#2e4720,color:#ffffff
+    classDef container fill:#b7791f,stroke:#8a5a14,color:#ffffff
+    classDef store fill:#1d4ed8,stroke:#1e3a8a,color:#ffffff
+    classDef external fill:#eeeeee,stroke:#999999,color:#222222
+    class brewer person
+    class client external
+    class web,migrate container
+    class db store
+    style boundary fill:#fbf7ee,stroke:#b7791f,stroke-dasharray: 5 5

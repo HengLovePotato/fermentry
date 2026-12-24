@@ -1,0 +1,32 @@
+sequenceDiagram
+    autonumber
+    actor B as Brewer
+    participant P as /batches/new action
+    participant S as batches service
+    participant D as domain (vessels.ts)
+    participant DB as PostgreSQL
+
+    B->>P: POST name, recipe, vessel, volume, start
+    P->>S: createBatch(user, values)
+    S->>S: Zod validation (422 with per-field messages)
+    S->>DB: vessel (owned, not archived) and recipe (owned)
+    S->>D: checkCapacity(volume, capacity, kind)
+    alt does not fit
+        S-->>B: 422 volumeLiters
+    end
+    S->>DB: bookings of the vessel (planned, fermenting, conditioning)
+    S->>D: effectiveBookings → findConflicts([start, start + duration))
+    alt overlaps another batch
+        S->>D: nextFreeStart(vessel, bookings, start, duration)
+        S-->>P: 409 conflict + details.suggestedStart
+        P-->>B: message and "Use <date> instead" button
+    else free
+        S->>DB: BEGIN
+        S->>DB: INSERT batch (booking columns)
+        Note right of DB: EXCLUDE USING gist (vessel_id =, daterange &&)<br/>rejects a concurrent overlap (23P01 → 409)
+        S->>DB: INSERT batch_tasks copied from recipe steps
+        S->>DB: INSERT batch_event (null → planned)
+        S->>DB: COMMIT
+        S-->>P: batch detail
+        P-->>B: 303 → /batches/{id}?planned=1
+    end

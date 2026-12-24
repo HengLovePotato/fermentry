@@ -1,0 +1,94 @@
+erDiagram
+    users ||--o{ sessions : "signs in with"
+    users ||--o{ vessels : owns
+    users ||--o{ recipes : writes
+    users ||--o{ batches : brews
+    recipes ||--o{ recipe_steps : "has steps"
+    recipes |o--o{ batches : "template for"
+    vessels ||--o{ batches : "booked by (vessel_id, user_id)"
+    batches ||--o{ batch_tasks : "schedule"
+    batches ||--o{ readings : "measured by"
+    batches ||--o{ batch_events : "history"
+
+    users {
+        uuid id PK
+        text email UK "unique on lower(email)"
+        text display_name
+        text password_hash "scrypt"
+        text time_zone "IANA"
+    }
+    sessions {
+        text id PK "sha256(token)"
+        uuid user_id FK
+        timestamptz expires_at
+    }
+    vessels {
+        uuid id PK
+        uuid user_id FK
+        text name UK "per user, case-insensitive"
+        vessel_kind kind
+        numeric capacity_liters
+        timestamptz archived_at
+    }
+    recipes {
+        uuid id PK
+        uuid user_id FK
+        text name
+        batch_kind kind
+        int duration_days
+        numeric target_og
+        numeric target_fg
+        numeric target_ph
+        numeric temp_min_c
+        numeric temp_max_c
+    }
+    recipe_steps {
+        uuid id PK
+        uuid recipe_id FK
+        int day_offset "-14..365"
+        text title
+        int position
+    }
+    batches {
+        uuid id PK
+        uuid user_id FK
+        uuid vessel_id FK
+        uuid recipe_id FK "nullable"
+        text name
+        batch_kind kind
+        batch_status status
+        numeric volume_liters
+        date planned_start
+        date started_on
+        date packaged_on
+        date finished_on
+        date occupied_from "booking [from, until)"
+        date occupied_until
+        numeric og
+        numeric target_fg
+        numeric target_ph
+    }
+    batch_tasks {
+        uuid id PK
+        uuid batch_id FK
+        int day_offset
+        text title
+        timestamptz done_at
+    }
+    readings {
+        uuid id PK
+        uuid batch_id FK
+        timestamptz taken_at
+        numeric gravity
+        numeric ph
+        numeric temperature_c
+    }
+    batch_events {
+        uuid id PK
+        uuid batch_id FK
+        batch_status from_status
+        batch_status to_status
+        date happened_on
+        uuid from_vessel_id
+        uuid to_vessel_id
+    }

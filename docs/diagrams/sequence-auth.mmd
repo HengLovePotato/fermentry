@@ -1,0 +1,33 @@
+sequenceDiagram
+    autonumber
+    actor B as Brewer (browser)
+    participant H as hooks.server.ts
+    participant A as /login action
+    participant S as auth service
+    participant DB as PostgreSQL
+
+    B->>A: POST /login (email, password)
+    A->>A: rate limit per IP (10 / 15 min)
+    A->>S: login(values)
+    S->>DB: SELECT user WHERE lower(email) = $1
+    S->>S: scrypt verify (dummy hash if unknown → same timing)
+    alt wrong email or password
+        S-->>A: 401 AppError
+        A-->>B: form fails with one generic message
+    else ok
+        S->>S: token = 32 random bytes
+        S->>DB: INSERT session (id = sha256(token), expires_at)
+        S-->>A: user, token, expiresAt
+        A-->>B: 303 → /today + Set-Cookie fermentry_session (HttpOnly, SameSite=Lax)
+    end
+
+    B->>H: GET /today (cookie)
+    H->>DB: session JOIN user WHERE id = sha256(token) AND not expired
+    opt less than half the lifetime left
+        H->>DB: UPDATE expires_at (sliding)
+        H-->>B: refreshed cookie
+    end
+    H->>H: locals.user = user
+    H-->>B: page rendered for the user
+
+    Note over B,H: API clients send Authorization: Bearer <token> instead of the cookie

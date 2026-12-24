@@ -1,0 +1,43 @@
+flowchart TB
+    bin(["Brewer"])
+
+    p1(("1 Authenticate"))
+    p2(("2 Manage vessels<br/>& recipes"))
+    p3(("3 Plan & book<br/>batches"))
+    p4(("4 Run batch<br/>lifecycle"))
+    p5(("5 Log readings<br/>& tick tasks"))
+
+    d1[("D1 users & sessions")]
+    d2[("D2 vessels")]
+    d3[("D3 recipes & steps")]
+    d4[("D4 batches & events<br/>(vessel bookings)")]
+    d5[("D5 tasks & readings")]
+
+    p6(("6 Build views<br/>today · board · progress"))
+    bout(["Brewer"])
+
+    bin -- "credentials" --> p1
+    bin -- "vessel & recipe forms" --> p2
+    bin -- "plan / move / extend" --> p3
+    bin -- "start · rack · package · dump" --> p4
+    bin -- "readings, ticks, extra steps" --> p5
+
+    p1 <--> d1
+    p2 --> d2
+    p2 --> d3
+    p3 -. "reads capacity" .- d2
+    p3 -. "reads steps, targets" .- d3
+    p3 <-- "bookings" --> d4
+    p3 -- "copied steps" --> d5
+    p4 <--> d4
+    p4 -. "reads gravity count" .- d5
+    p5 --> d5
+
+    d2 --> p6
+    d4 --> p6
+    d5 --> p6
+
+    p1 -- "session" --> bout
+    p3 -- "409 + next free date" --> bout
+    p6 -- "agenda, ABV, readiness,<br/>warnings, vessel board" --> bout
+
