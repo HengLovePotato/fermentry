@@ -443,7 +443,7 @@ export async function updateBatch(
 			throw conflict('This batch no longer holds a vessel, so its expected end is history.');
 		}
 
-		let targetVessel = { id: b.vesselId, capacityLiters: 0 };
+		let targetVessel: { id: string; capacityLiters: number };
 		if (vesselId !== undefined && vesselId !== b.vesselId) {
 			targetVessel = await usableVessel(tx, user.id, vesselId);
 			set.vesselId = vesselId;

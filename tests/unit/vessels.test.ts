@@ -70,7 +70,7 @@ describe('vessel bookings', () => {
 		});
 		const tight = checkCapacity(21, 23, 'beer');
 		expect(tight.ok).toBe(true);
-		expect(tight.ok && tight.warning).toMatch(/91%.*20% headspace/);
+		expect(tight.ok && tight.warning).toMatch(/91%.*15% headspace/);
 		expect(checkCapacity(20, 23, 'wine')).toMatchObject({ ok: true, warning: null });
 		expect(checkCapacity(19, 25, 'beer')).toMatchObject({ ok: true, warning: null });
 	});

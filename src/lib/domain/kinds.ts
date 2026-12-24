@@ -25,7 +25,7 @@ export interface KindInfo {
 }
 
 export const KINDS: Record<BatchKind, KindInfo> = {
-	beer: { label: 'Beer', tracksGravity: true, tracksPh: false, headspace: 0.2 },
+	beer: { label: 'Beer', tracksGravity: true, tracksPh: false, headspace: 0.15 },
 	wine: { label: 'Wine', tracksGravity: true, tracksPh: false, headspace: 0.1 },
 	cider: { label: 'Cider', tracksGravity: true, tracksPh: false, headspace: 0.15 },
 	mead: { label: 'Mead', tracksGravity: true, tracksPh: false, headspace: 0.15 },

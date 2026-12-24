@@ -72,8 +72,10 @@ export async function listRecipes(user: PublicUser): Promise<RecipeView[]> {
 	const rows = await db()
 		.select({
 			recipe: recipes,
-			stepCount: sql<number>`(SELECT count(*)::int FROM ${recipeSteps} WHERE ${recipeSteps.recipeId} = ${recipes.id})`,
-			batchCount: sql<number>`(SELECT count(*)::int FROM ${batches} WHERE ${batches.recipeId} = ${recipes.id})`
+			// Column names are written out in full: inside a subquery Drizzle's unqualified "id"
+			// would resolve to the inner table.
+			stepCount: sql<number>`(SELECT count(*)::int FROM recipe_steps s WHERE s.recipe_id = "recipes"."id")`,
+			batchCount: sql<number>`(SELECT count(*)::int FROM batches b WHERE b.recipe_id = "recipes"."id")`
 		})
 		.from(recipes)
 		.where(eq(recipes.userId, user.id))

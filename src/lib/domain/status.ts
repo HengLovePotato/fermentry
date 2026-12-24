@@ -109,14 +109,10 @@ export function checkTransition(
 	if (diffDays(ctx.today, req.on) > 0) {
 		problems.push({ field: 'on', message: 'That date is in the future.' });
 	}
+	// Each step happens on or after the one before it. occupiedFrom is the start, or the day the
+	// batch was racked into its current vessel.
 	const earliest =
-		req.to === 'completed'
-			? ctx.packagedOn
-			: req.to === 'conditioning'
-				? ctx.occupiedFrom
-				: req.to === 'fermenting'
-					? null
-					: ctx.startedOn;
+		req.to === 'completed' ? ctx.packagedOn : req.to === 'fermenting' ? null : ctx.occupiedFrom;
 	if (earliest && req.on < earliest) {
 		problems.push({
 			field: 'on',
