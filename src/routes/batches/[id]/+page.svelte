@@ -193,7 +193,7 @@
 				<ReadingsChart
 					readings={b.readings}
 					mode={chartMode}
-					target={chartMode === 'gravity' ? b.targetFg : b.targetPh}
+					goal={chartMode === 'gravity' ? b.targetFg : b.targetPh}
 					{startedAt}
 				/>
 			</div>

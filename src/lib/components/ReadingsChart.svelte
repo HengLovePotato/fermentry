@@ -14,12 +14,12 @@
 	let {
 		readings,
 		mode = 'gravity',
-		target = null,
+		goal = null,
 		startedAt = null
 	}: {
 		readings: Point[];
 		mode?: 'gravity' | 'ph';
-		target?: number | null;
+		goal?: number | null;
 		/** ISO instant of day 0; defaults to the first reading. */
 		startedAt?: string | null;
 	} = $props();
@@ -40,7 +40,7 @@
 	const maxDay = $derived(Math.max(1, Math.ceil(Math.max(0, ...days))));
 
 	const range = $derived.by(() => {
-		const values = points.map((p) => p.v).concat(target != null ? [target] : []);
+		const values = points.map((p) => p.v).concat(goal != null ? [goal] : []);
 		let lo = Math.min(...values);
 		let hi = Math.max(...values);
 		const minSpan = mode === 'gravity' ? 0.01 : 0.5;
@@ -72,7 +72,7 @@
 	);
 	const label = $derived(
 		points.length
-			? `${mode === 'gravity' ? 'Gravity' : 'pH'} from ${fmt(points[0]!.v)} to ${fmt(points[points.length - 1]!.v)} over ${maxDay} days${target != null ? `, target ${fmt(target)}` : ''}.`
+			? `${mode === 'gravity' ? 'Gravity' : 'pH'} from ${fmt(points[0]!.v)} to ${fmt(points[points.length - 1]!.v)} over ${maxDay} days${goal != null ? `, target ${fmt(goal)}` : ''}.`
 			: 'No readings yet.'
 	);
 </script>
@@ -97,24 +97,24 @@
 		{#each xTicks as d (d)}
 			<text x={x(d)} y={H - 10} text-anchor="middle" class="fill-muted text-[11px]">Day {d}</text>
 		{/each}
-		{#if target != null}
+		{#if goal != null}
 			<line
 				data-testid="target-line"
 				x1={pad.left}
 				x2={W - pad.right}
-				y1={y(target)}
-				y2={y(target)}
+				y1={y(goal)}
+				y2={y(goal)}
 				stroke="var(--color-ok)"
 				stroke-width="1.5"
 				stroke-dasharray="6 4"
 			/>
 			<text
 				x={W - pad.right}
-				y={y(target) - 6}
+				y={y(goal) - 6}
 				text-anchor="end"
 				class="fill-ok text-[11px] font-semibold"
 			>
-				Target {fmt(target)}
+				Target {fmt(goal)}
 			</text>
 		{/if}
 		<path
