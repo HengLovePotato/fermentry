@@ -10,7 +10,7 @@
 
 Please **don't** report security problems in public issues. Use GitHub's private vulnerability
 reporting instead:
-[report a vulnerability](https://github.com/YOUR-USERNAME/fermentry/security/advisories/new).
+[report a vulnerability](https://github.com/HengLovePotato/fermentry/security/advisories/new).
 
 Include what you found, how to reproduce it, and what an attacker could do with it. You can expect an
 acknowledgement within a few days and a plan for a fix after that. Please give us a reasonable time to

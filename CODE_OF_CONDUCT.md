@@ -40,7 +40,7 @@ project elsewhere.
 ## Reporting
 
 Report unacceptable behaviour privately to the maintainers through
-[GitHub's private reporting](https://github.com/YOUR-USERNAME/fermentry/security/advisories/new) or by
+[GitHub's private reporting](https://github.com/HengLovePotato/fermentry/security/advisories/new) or by
 contacting the repository owner directly. Every report will be reviewed promptly and fairly, and the
 reporter's privacy will be respected.
 

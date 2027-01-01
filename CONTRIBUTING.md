@@ -6,7 +6,7 @@ to follow the [Code of Conduct](CODE_OF_CONDUCT.md).
 ## Ways to help
 
 - **Report a bug** or **suggest a feature** with the
-  [issue forms](https://github.com/YOUR-USERNAME/fermentry/issues/new/choose).
+  [issue forms](https://github.com/HengLovePotato/fermentry/issues/new/choose).
 - **Security problems:** please don't open an issue; see [SECURITY.md](SECURITY.md).
 - **Code or docs:** open a pull request. For bigger changes, open an issue first so we can agree on
   the approach.
@@ -16,7 +16,7 @@ to follow the [Code of Conduct](CODE_OF_CONDUCT.md).
 You need Node.js 22.17+ and PostgreSQL 16 (or Docker for the database).
 
 ```bash
-git clone https://github.com/YOUR-USERNAME/fermentry.git
+git clone https://github.com/HengLovePotato/fermentry.git
 cd fermentry
 npm install
 cp .env.example .env

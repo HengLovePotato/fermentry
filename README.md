@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/YOUR-USERNAME/fermentry/actions/workflows/ci.yml"><img src="https://github.com/YOUR-USERNAME/fermentry/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
+  <a href="https://github.com/HengLovePotato/fermentry/actions/workflows/ci.yml"><img src="https://github.com/HengLovePotato/fermentry/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-green.svg" alt="MIT licence" /></a>
   <img src="https://img.shields.io/badge/SvelteKit-3-ff3e00?logo=svelte&logoColor=white" alt="SvelteKit 3" />
   <img src="https://img.shields.io/badge/TypeScript-6-3178c6?logo=typescript&logoColor=white" alt="TypeScript 6" />
@@ -120,7 +120,7 @@ flowchart TB
 ### With Docker
 
 ```bash
-git clone https://github.com/YOUR-USERNAME/fermentry.git
+git clone https://github.com/HengLovePotato/fermentry.git
 cd fermentry
 docker compose up --build
 ```
@@ -134,7 +134,7 @@ and skip the demo).
 Requires Node.js 22.17+ and PostgreSQL 16.
 
 ```bash
-git clone https://github.com/YOUR-USERNAME/fermentry.git
+git clone https://github.com/HengLovePotato/fermentry.git
 cd fermentry
 npm install
 cp .env.example .env

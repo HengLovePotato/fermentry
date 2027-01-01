@@ -42,5 +42,5 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Documentation: README, Diátaxis docs (tutorial, how-to, API, database, architecture), ADRs and
   Mermaid diagrams.
 
-[Unreleased]: https://github.com/YOUR-USERNAME/fermentry/compare/v0.1.0...HEAD
-[0.1.0]: https://github.com/YOUR-USERNAME/fermentry/releases/tag/v0.1.0
+[Unreleased]: https://github.com/HengLovePotato/fermentry/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/HengLovePotato/fermentry/releases/tag/v0.1.0
